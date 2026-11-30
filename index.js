@@ -11,6 +11,7 @@ const CONFIG = {
 
   telegramBotToken: process.env.TELEGRAM_BOT_TOKEN,
   telegramChatId: process.env.TELEGRAM_CHAT_ID,
+  redirectUrl: process.env.REDIRECT_URL,
 
   minDelay: Number(process.env.MIN_DELAY_SECONDS || 30),
   maxDelay: Number(process.env.MAX_DELAY_SECONDS || 120),
@@ -101,7 +102,7 @@ function getProductUrl(product) {
 }
 
 // Send Telegram notification
-async function sendTelegramMessage(message, productUrl = null) {
+async function sendTelegramMessage(message, redirectUrl = null) {
   const url = `https://api.telegram.org/bot${CONFIG.telegramBotToken}/sendMessage`;
 
   const payload = {
@@ -111,13 +112,13 @@ async function sendTelegramMessage(message, productUrl = null) {
   };
 
   // Add clickable product button
-  if (productUrl) {
+  if (redirectUrl) {
     payload.reply_markup = {
       inline_keyboard: [
         [
           {
-            text: 'View Product',
-            url: productUrl,
+            text: 'Check Shortlist',
+            url: redirectUrl,
           },
         ],
       ],
@@ -303,7 +304,7 @@ async function processProducts(products, history) {
       const productUrl = getProductUrl(product);
 
       try {
-        await sendTelegramMessage(message, productUrl);
+        await sendTelegramMessage(message, CONFIG.redirectUrl || productUrl);
         console.log(`Telegram notification sent: ${productName}`);
       } catch (error) {
         console.error(`Telegram notification failed for ${productName}:`, error.message);
