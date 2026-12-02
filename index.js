@@ -297,9 +297,11 @@ async function processProducts(products, history) {
     }
 
     const becameAvailable = status === 'IN_STOCK' && (!previous || previous.status !== 'IN_STOCK');
+    const quantityChanged = status === 'IN_STOCK' && previous && previous.quantity !== quantity;
+    const shouldNotify = becameAvailable || quantityChanged;
 
-    // Notify when product becomes available
-    if (becameAvailable) {
+    // Notify when product becomes available or quantity changes
+    if (shouldNotify) {
       const message = buildStockMessage(product, quantity);
       const productUrl = getProductUrl(product);
 
