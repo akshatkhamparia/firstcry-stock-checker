@@ -272,7 +272,10 @@ function getStockStatus(product) {
 
 // Build stock notification
 function buildStockMessage(product, quantity) {
-  return ['HOT WHEELS STOCK ALERT', '', `Product: ${product.name || 'Unknown product'}`, `Available quantity: ${quantity}`, `Product ID: ${product.id}`, '', 'Status: IN STOCK'].join('\n');
+  const shippingDate = typeof product.shippingdate === 'string' ? product.shippingdate.trim() : '';
+  const deliveryStatus = shippingDate ? `Delivery: Available (${shippingDate})` : 'Delivery: Unavailable for this pincode';
+
+  return ['HOT WHEELS STOCK ALERT', '', `Product: ${product.name || 'Unknown product'}`, `Available quantity: ${quantity}`, `Product ID: ${product.id}`, deliveryStatus, '', 'Status: IN STOCK'].join('\n');
 }
 
 // Process products
@@ -289,6 +292,7 @@ async function processProducts(products, history) {
 
     const { status, quantity } = getStockStatus(product);
     const previous = history[productId];
+    const shippingDate = typeof product.shippingdate === 'string' ? product.shippingdate.trim() : '';
 
     console.log(`[${status}] ${productName} | Quantity: ${quantity ?? 'Unknown'}`);
 
@@ -298,7 +302,8 @@ async function processProducts(products, history) {
 
     const becameAvailable = status === 'IN_STOCK' && (!previous || previous.status !== 'IN_STOCK');
     const quantityChanged = status === 'IN_STOCK' && previous && previous.quantity !== quantity;
-    const shouldNotify = becameAvailable || quantityChanged;
+    const deliveryBecameAvailable = status === 'IN_STOCK' && shippingDate && (!previous || !previous.shippingDate);
+    const shouldNotify = becameAvailable || quantityChanged || deliveryBecameAvailable;
 
     // Notify when product becomes available or quantity changes
     if (shouldNotify) {
@@ -319,6 +324,7 @@ async function processProducts(products, history) {
       name: productName,
       status,
       quantity,
+      shippingDate,
       lastChecked: checkedAt,
     };
   }
